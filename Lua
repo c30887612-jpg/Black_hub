@@ -1,0 +1,120 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local guiParent = player:WaitForChild("PlayerGui")
+
+if guiParent:FindFirstChild("BlackHubLite") then
+    guiParent.BlackHubLite:Destroy()
+end
+
+local sg = Instance.new("ScreenGui")
+sg.Name = "BlackHubLite"
+sg.ResetOnSpawn = false
+sg.Parent = guiParent
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 320, 0, 190)
+frame.Position = UDim2.new(0.5, -160, 0.5, -95)
+frame.BackgroundColor3 = Color3.fromRGB(12, 18, 32)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+frame.Parent = sg
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 10)
+corner.Parent = frame
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(0, 175, 255)
+stroke.Thickness = 2
+stroke.Parent = frame
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -20, 0, 36)
+title.Position = UDim2.new(0, 10, 0, 6)
+title.BackgroundTransparency = 1
+title.Text = "BLACK HUB"
+title.TextColor3 = Color3.fromRGB(80, 215, 255)
+title.TextSize = 18
+title.Font = Enum.Font.GothamBlack
+title.Parent = frame
+
+local box = Instance.new("TextBox")
+box.Size = UDim2.new(1, -24, 0, 38)
+box.Position = UDim2.new(0, 12, 0, 50)
+box.BackgroundColor3 = Color3.fromRGB(20, 30, 52)
+box.TextColor3 = Color3.fromRGB(255, 255, 255)
+box.PlaceholderText = "พิมพ์ชื่อผู้เล่นในเกม..."
+box.Text = ""
+box.TextSize = 14
+box.Font = Enum.Font.Gotham
+box.Parent = frame
+
+local btn = Instance.new("TextButton")
+btn.Size = UDim2.new(1, -24, 0, 40)
+btn.Position = UDim2.new(0, 12, 0, 96)
+btn.BackgroundColor3 = Color3.fromRGB(0, 120, 220)
+btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+btn.Text = "ก๊อปปี้ชุด"
+btn.TextSize = 15
+btn.Font = Enum.Font.GothamBold
+btn.Parent = frame
+
+local status = Instance.new("TextLabel")
+status.Size = UDim2.new(1, -24, 0, 34)
+status.Position = UDim2.new(0, 12, 0, 142)
+status.BackgroundTransparency = 1
+status.TextColor3 = Color3.fromRGB(170, 200, 230)
+status.Text = "สถานะ: พร้อมใช้งาน"
+status.TextSize = 12
+status.Font = Enum.Font.Gotham
+status.TextWrapped = true
+status.Parent = frame
+
+btn.MouseButton1Click:Connect(function()
+    local nameInput = box.Text:gsub("^%s+", ""):gsub("%s+$", "")
+    if nameInput == "" then
+        status.Text = "สถานะ: ยังไม่ได้พิมพ์ชื่อ"
+        return
+    end
+
+    local targetPlr = nil
+    for _, p in ipairs(Players:GetPlayers()) do
+        if string.find(string.lower(p.Name), string.lower(nameInput), 1, true)
+            or string.find(string.lower(p.DisplayName), string.lower(nameInput), 1, true) then
+            targetPlr = p
+            break
+        end
+    end
+
+    local myHum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+    if not myHum then
+        status.Text = "สถานะ: ไม่พบตัวละครของคุณ"
+        return
+    end
+
+    local desc = nil
+    if targetPlr and targetPlr.Character then
+        local tHum = targetPlr.Character:FindFirstChildOfClass("Humanoid")
+        if tHum then
+            pcall(function() desc = tHum:GetAppliedDescription() end)
+        end
+    end
+
+    if not desc then
+        local uid = targetPlr and targetPlr.UserId
+        if not uid then
+            pcall(function() uid = Players:GetUserIdFromNameAsync(nameInput) end)
+        end
+        if uid then
+            pcall(function() desc = Players:GetHumanoidDescriptionFromUserId(uid) end)
+        end
+    end
+
+    if desc then
+        local ok = pcall(function() myHum:ApplyDescription(desc) end)
+        status.Text = ok and ("สถานะ: ก๊อปปี้ชุดของ " .. nameInput .. " แล้ว") or "สถานะ: แมพนี้บล็อกการเปลี่ยนชุด"
+    else
+        status.Text = "สถานะ: ไม่พบผู้เล่นชื่อนี้"
+    end
+end)
